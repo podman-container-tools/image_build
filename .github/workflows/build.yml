@@ -89,7 +89,7 @@ jobs:
           [[ -n "$QUAY_ROBOT" ]] || \
               { echo "::error::variable QUAY_ROBOT_${NS_KEY} is unset"; exit 1; }
           OIDC=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-              "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -r -e .value)
+              "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=quay" | jq -r -e .value)
           echo "::add-mask::$OIDC"
           TOK=$(curl -sSf "https://quay.io/oauth2/federation/robot/token" \
               -u "$QUAY_ROBOT:$OIDC" | jq -r -e .token)
@@ -112,7 +112,7 @@ jobs:
           [[ -n "$CONTAINERS_ROBOT" ]] || \
               { echo "::error::variable QUAY_ROBOT_CONTAINERS is unset"; exit 1; }
           OIDC=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-              "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -r -e .value)
+              "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=quay" | jq -r -e .value)
           echo "::add-mask::$OIDC"
           TOK=$(curl -sSf "https://quay.io/oauth2/federation/robot/token" \
               -u "$CONTAINERS_ROBOT:$OIDC" | jq -r -e .token)
