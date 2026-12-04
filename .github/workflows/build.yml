@@ -88,8 +88,12 @@ jobs:
         run: |
           [[ -n "$QUAY_ROBOT" ]] || \
               { echo "::error::variable QUAY_ROBOT_${NS_KEY} is unset"; exit 1; }
+          oidc_request_url=$ACTIONS_ID_TOKEN_REQUEST_URL
+          if [[ "$QUAY_ROBOT" == podman+image_build ]]; then
+              oidc_request_url+="&audience=quay"
+          fi
           OIDC=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-              "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -r -e .value)
+              "$oidc_request_url" | jq -r -e .value)
           echo "::add-mask::$OIDC"
           TOK=$(curl -sSf "https://quay.io/oauth2/federation/robot/token" \
               -u "$QUAY_ROBOT:$OIDC" | jq -r -e .token)
